@@ -1,30 +1,57 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useState , useEffect } from 'react';
 import { StyleSheet, Text, View, TextInput } from 'react-native';
-import Button1 from '../component/buttons/button1';
+import  Button1, { Button2 } from '../component/buttons/button1';
+import { iniciarSesion } from "../component/sesion/sesion";
+import { leerCSV, salvarRegistro, buscarPorId  } from "../dados/dados";
+
+
 
 
 export default function Profile({ navigation }) {
   let Idusuarios;
+const [usuarios, setUsuarios] = useState([]);
+
   const [accionbtn, setAccionbtn ] = useState("abajo");
   const [texto, setTexto] = useState("");
-  let conteudo;
-  if (false) {
-    conteudo = (
-        <Button1
-          text="  jorge                                                Nv20"
-          class1='btn100'      
-          onPress={() =>{
-            Idusuarios = 30; 
-            navigation.navigate('Home', { id: {Idusuarios} });
-          }}
-       />
-    );
-  } else {
-    conteudo = (
-      <Text style={styles.mensageProfileNull}>Não existem perfis.</Text>
-    );
+
+useEffect(() => {
+  async function cargar() {
+    const datos = await leerCSV(); 
+    setUsuarios(datos);
   }
+  cargar();
+}, []);
+
+  
+let conteudo = []; 
+
+if (usuarios && usuarios.length > 0) {
+
+  
+  usuarios.forEach((user) => {
+    conteudo.push(
+      <Button2
+        key={user.id}
+        text={user.nombre}
+        text1={`Nv${user.score}`}
+        class1='btn100'
+        onPress={() => {
+          iniciarSesion(user.id);   
+          navigation.navigate('Home');
+        }}
+      />
+    );
+  });
+
+} else {
+
+
+  conteudo = (
+    <Text style={styles.mensageProfileNull}>Não existem perfis.</Text>
+  );
+}
+
 
   return (
     <View style={styles.container}>
@@ -44,7 +71,9 @@ export default function Profile({ navigation }) {
             <Button1 
             text='X'
             class1='btn0'
-              onPress={() =>{setAccionbtn('abajo')}}
+              onPress={() =>{setAccionbtn('abajo')
+                setTexto(''); 
+              }}
           />
           </View>
           <Text style={styles.titleInput}>Novo usuário</Text>
@@ -63,7 +92,12 @@ export default function Profile({ navigation }) {
           <Button1 
              text='Pront!'
               class1='btnmd'
-               onPress={() =>{setAccionbtn('abajo')}}
+             onPress={async () => {
+              if (texto.trim() === '') return;
+              await salvarRegistro({ id: Date.now(), nombre: texto, score: 0 });
+              setTexto('');
+              setAccionbtn('abajo');
+            }}
           />
           
         </View>
@@ -128,6 +162,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#1a1919ff",
     borderRadius: 30,
     padding: 15,
+    color: "#c0bfbfff",
     
   },
   bottomX: {

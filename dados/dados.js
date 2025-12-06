@@ -1,42 +1,67 @@
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy"; // Usamos la API legacy para evitar warnings
 import Papa from "papaparse";
 
 const fileUri = FileSystem.documentDirectory + "datos.csv";
-const archivo = new FileSystem.File(fileUri);
 
 // Crear CSV si no existe
 export async function crearCSVsiNoExiste() {
-  const existe = await archivo.existsAsync();
-
-  if (!existe) {
-    const datosIniciales = [
-      { id: 1, nombre: "Usuario Base", score: 0 }
-    ];
-
-    const csv = Papa.unparse(datosIniciales);
-    await archivo.writeAsync(csv);
-
-    console.log("CSV creado por primera vez");
-  } else {
-    console.log("CSV ya existe, no se creó");
+  try {
+    const existe = await FileSystem.getInfoAsync(fileUri);
+    if (!existe.exists) {
+      const datosIniciales = [
+        { id: 1, nombre: "cria un nuevo usuario", score: 0 }
+      ];
+      const csv = Papa.unparse(datosIniciales);
+      await FileSystem.writeAsStringAsync(fileUri, csv);
+      console.log("CSV creado por primera vez");
+    } else {
+      console.log("CSV ya existe, no se creó");
+    }
+  } catch (e) {
+    console.log("Error creando CSV:", e);
   }
 }
 
-// Leer archivo CSV
+
 export async function leerCSV() {
-  const existe = await archivo.existsAsync();
-  if (!existe) return null;
+  try {
+    const existe = await FileSystem.getInfoAsync(fileUri);
+    if (!existe.exists) return [];
 
-  const contenido = await archivo.readAsStringAsync();
-  const resultado = Papa.parse(contenido, { header: true });
-
-  return resultado.data.filter(item => item.id);
+    const contenido = await FileSystem.readAsStringAsync(fileUri);
+    const resultado = Papa.parse(contenido, { header: true });
+    return resultado.data.filter(item => item.id); 
+  } catch (e) {
+    console.log("Error leyendo CSV:", e);
+    return [];
+  }
 }
 
-// Buscar registro por ID
+
 export async function buscarPorId(idBuscado) {
-  const datos = await leerCSV();
-  if (!datos) return null;
-
-  return datos.find(item => Number(item.id) === Number(idBuscado));
+  try {
+    const datos = await leerCSV();
+    return datos.find(item => Number(item.id) === Number(idBuscado)) || null;
+  } catch (e) {
+    console.log("Error buscando por ID:", e);
+    return null;
+  }
 }
+
+
+export async function salvarRegistro(nuevoRegistro) {
+  try {
+    let datos = await leerCSV();
+
+    const indice = datos.findIndex(item => Number(item.id) === Number(nuevoRegistro.id));
+    if (indice >= 0) datos[indice] = nuevoRegistro;
+    else datos.push(nuevoRegistro);
+
+    const csv = Papa.unparse(datos);
+
+    await FileSystem.writeAsStringAsync(fileUri, csv);
+  } catch (e) {
+    console.log("Error dentro de salvarRegistro:", e);
+  }
+}
+

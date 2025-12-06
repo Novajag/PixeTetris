@@ -15,6 +15,22 @@ export default function Button1({text, onPress, class1}) {
   
 }
 
+export function Button2({text,text1 ,  onPress, class1}) {
+  return (
+    <View >
+        <TouchableOpacity style={[styles.btn, styles[class1]]} onPress={onPress}>
+            <View style={styles.row}>
+              <Text style={[styles.textBtn, styles.textbtn1]}>{text}</Text>
+            <Text style={[styles.textBtn, styles.textbtn2]}>{text1}</Text>
+            </View>
+        </TouchableOpacity>
+    </View>
+  );
+
+  
+}
+
+
 const styles = StyleSheet.create({
   btn: {
     backgroundColor: '#ff5757ff',
@@ -25,10 +41,16 @@ const styles = StyleSheet.create({
   },
   btn100:{
     padding: 10,
-    alignItems: 'start',
     width: 400,
     height:50,
   },
+  row: {
+  width: "100%",
+  flexDirection: "row",
+  justifyContent: "space-between",
+  paddingHorizontal: 10,
+},
+
   btnga: {
     width: 200,
     height:50,
@@ -42,6 +64,8 @@ const styles = StyleSheet.create({
     height:50,
     position: 'relaiteve'
   },
+
+  
 
   textBtn: {
     color:'#fff',
